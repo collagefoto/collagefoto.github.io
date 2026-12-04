@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>SMS</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:28rem;margin:15vh auto;padding:0 1.2rem;text-align:center;color:#222}
+h1{font-size:1.3rem;font-weight:600;line-height:1.4}
+button{font-size:1.1rem;padding:.8rem 2rem;border:0;border-radius:.5rem;background:#222;color:#fff;cursor:pointer}
+button[disabled]{opacity:.5}
+</style></head>
+<body><h1 id="t"></h1><button id="b" hidden></button>
+<script>
+// Länk: exakta-group.github.io/s/?<märke><kod>  (märke: e=ExaktaPhoto, c=Collage, s=Skolefoto, r=Rosenfeldt)
+var FORM = "https://docs.google.com/forms/d/e/1FAIpQLSerjm9XmB8Ql9VCrT3usQQ6VrZg8xRjtCoUt6Q5qSzghMZWkQ/formResponse";
+var FALT = "entry.758781534";
+var MARKE = {e:["ExaktaPhoto","se"], c:["Collage","se"], s:["Skolefoto","no"], r:["Rosenfeldt","dk"]};
+var TEXT = {
+ se:["Vill du inte få fler SMS från {m}?","Avregistrera","Klart! Du får inga fler SMS från {m}.","Länken är ogiltig.","Något gick fel. Försök igen."],
+ no:["Vil du ikke motta flere SMS fra {m}?","Meld meg av","Ferdig! Du får ingen flere SMS fra {m}.","Lenken er ugyldig.","Noe gikk galt. Prøv igjen."],
+ dk:["Vil du ikke modtage flere SMS fra {m}?","Afmeld","Færdig! Du modtager ikke flere SMS fra {m}.","Linket er ugyldigt.","Noget gik galt. Prøv igen."]
+};
+var kod = (location.search.slice(1) || location.hash.slice(1)).split("&")[0];
+var t = document.getElementById("t"), b = document.getElementById("b");
+var mk = /^[ecsr][A-Za-z0-9]{6,9}$/.test(kod) ? MARKE[kod[0]] : null;
+if (!mk) { t.textContent = TEXT.se[3]; }
+else {
+  var m = mk[0], L = TEXT[mk[1]];
+  document.documentElement.lang = {se:"sv",no:"no",dk:"da"}[mk[1]];
+  document.title = m;
+  var klar = function(){ t.textContent = L[2].replace("{m}", m); b.hidden = true; };
+  try { if (localStorage.getItem("stopp_" + kod)) { klar(); } } catch(e) {}
+  if (!b.hidden || t.textContent === "") {
+    t.textContent = L[0].replace("{m}", m); b.textContent = L[1]; b.hidden = false;
+  }
+  b.onclick = function(){
+    b.disabled = true;
+    var d = new URLSearchParams(); d.append(FALT, kod);
+    fetch(FORM, {method:"POST", mode:"no-cors", body:d})
+      .then(function(){ try{localStorage.setItem("stopp_"+kod,"1");}catch(e){} klar(); })
+      .catch(function(){ t.textContent = L[4]; b.disabled = false; });
+  };
+}
+</script></body></html>
